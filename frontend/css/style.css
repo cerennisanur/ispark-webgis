@@ -104,3 +104,152 @@ body {
     display: none;
   }
 }
+
+/* ==========================================================================
+   Kullanıcı otoparkı işaretçisi (turuncu karo)
+   Not: Leaflet işaretçinin kendisine transform uyguladığı için döndürmeyi iç elemana yapıyoruz.
+   ========================================================================== */
+.user-marker {
+  background: none;
+  border: none;
+}
+
+.user-marker__shape {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 2px;
+  background: var(--color-user);
+  border: 2px solid #ffffff;
+  border-radius: 2px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  transform: rotate(45deg);
+}
+
+/* ==========================================================================
+   Katman paneli (sağ üst)
+   ========================================================================== */
+.layer-panel {
+  min-width: 230px;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-size: 0.875rem;
+}
+
+.layer-panel__title {
+  padding: 10px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.layer-panel__list {
+  margin: 0;
+  padding: 0 14px 10px;
+  list-style: none;
+}
+
+.layer-panel__item + .layer-panel__item {
+  margin-top: 6px;
+}
+
+.layer-panel__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;              /* Dokunmatik ekranda rahat basılsın */
+  cursor: pointer;
+}
+
+.layer-panel__label input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.layer-panel__text {
+  flex: 1;
+}
+
+.layer-panel__count {
+  min-width: 2.5em;
+  padding: 1px 6px;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--color-muted);
+  background: #f0f3f6;
+  border-radius: 999px;
+}
+
+/* Lejant sembolleri: haritadaki işaretçilerle aynı */
+.swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.swatch--ispark {
+  background: var(--color-primary);
+  border-radius: 50%;
+}
+
+.swatch--user {
+  width: 12px;
+  height: 12px;
+  background: var(--color-user);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+/* ==========================================================================
+   Bildirimler (toast)
+   ========================================================================== */
+.toast-container {
+  position: fixed;
+  top: var(--gap);
+  left: 50%;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  max-width: min(90vw, 420px);
+  padding: 10px 16px;
+  font-size: 0.875rem;
+  color: #ffffff;
+  background: var(--color-text);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.toast--success { background: var(--color-success); }
+.toast--error   { background: var(--color-danger); }
+
+.toast--hide {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+/* ---- Mobil ---- */
+@media (max-width: 768px) {
+  .layer-panel {
+    min-width: 0;
+    max-width: 70vw;
+  }
+
+  /* Bildirim başlık panelinin altında çıksın */
+  .toast-container {
+    top: 64px;
+  }
+}
