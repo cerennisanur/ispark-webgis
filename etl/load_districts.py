@@ -14,7 +14,7 @@ from etl.db import get_engine
 logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(message)s")
 log = logging.getLogger(__name__)
 
-SOURCE = Path("data/raw/istanbul.geojson")
+SOURCE = Path("data/boundaries/ilce_sinirlari_osm.geojson")
 EXPECTED_DISTRICTS = 39
 
 UPSERT_SQL = text("""

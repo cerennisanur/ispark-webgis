@@ -1,19 +1,82 @@
+# İSPARK Web GIS - tüm sistem tek komutla:  docker compose up --build
+name: ispark-webgis
+
 services:
+  # ---------------------------------------------------------------------------
+  # PostGIS veritabanı
+  # ---------------------------------------------------------------------------
   db:
     image: postgis/postgis:16-3.4
-    container_name: ispark-postgis
-    restart: unless-stopped
+    container_name: ispark_db
     env_file: .env
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      # Şema yalnızca veritabanı ilk oluşturulurken çalışır (PostGIS kurulumundan sonra)
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/20_schema.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      # TCP üzerinden kontrol: ilk kurulum (şema) bitmeden "hazır" görünmesin
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # ETL: ilçe sınırları + İSPARK API -> PostGIS (bir kez çalışır ve çıkar)
+  # ---------------------------------------------------------------------------
+  etl:
+    build:
+      context: .
+      dockerfile: etl/Dockerfile
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db          # Container ağı içinde servis adı
+      POSTGRES_PORT: "5432"      # Container ağı içindeki port (dışarıya açılan port değil)
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  # ---------------------------------------------------------------------------
+  # REST API (FastAPI)
+  # ---------------------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+    ports:
+      - "${API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Harita arayüzü (nginx)
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   pgdata:
