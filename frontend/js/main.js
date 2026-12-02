@@ -4,6 +4,7 @@
  */
 import { createUserPark, deleteUserPark, updateUserPark } from "./api.js";
 import { confirmDialog } from "./confirm.js";
+import { createDistanceFilter } from "./distanceFilter.js";
 import { createParkForm } from "./form.js";
 import { createLayerPanel } from "./layerPanel.js";
 import { createParkLayers } from "./layers.js";
@@ -85,9 +86,31 @@ function updateCounts() {
   layerPanel.setCount("user", layers.countLabel("user"));
 }
 
-// ---- "+ Otopark Ekle" ----
+// ---- Mesafe filtresi ----
+const distanceFilter = createDistanceFilter(map, {
+  picker,
+  onResults: (ids) => {
+    layers.setFilter(ids);
+    updateCounts();
+  },
+  onClear: () => {
+    layers.setFilter(null);
+    updateCounts();
+  },
+  onSelect: ({ source, id, latlng }) => {
+    // Zoom 17'de kümeleme kapanıyor; seçilen nokta tek başına görünsün
+    map.setView(latlng, Math.max(map.getZoom(), 17));
+    popups.open({ source, id, latlng });
+  },
+});
+
+// ---- Alt düğmeler ----
 document.getElementById("add-park-btn").addEventListener("click", () => {
   picker.start({ onPick: (latlng) => form.openCreate(latlng) });
+});
+
+document.getElementById("distance-btn").addEventListener("click", () => {
+  distanceFilter.start();
 });
 
 // ---- Ekleme / güncelleme ----
@@ -138,6 +161,8 @@ async function handleDelete(park) {
 // ---- Veri yükleme ----
 async function refreshUserLayer() {
   await layers.loadUser();
+  // Filtre açıksa yeni/silinen otopark sonuçlara yansısın
+  await distanceFilter.refresh();
   updateCounts();
 }
 
@@ -146,14 +171,13 @@ async function loadLayers() {
   const results = await Promise.allSettled([layers.loadIspark(), layers.loadUser()]);
   const errors = new Set();
 
+  updateCounts();
   results.forEach((result, i) => {
     if (result.status === "rejected") {
       layerPanel.setCount(keys[i], "!");
       errors.add(result.reason.message);
     }
   });
-  updateCounts();
-  results.forEach((result, i) => result.status === "rejected" && layerPanel.setCount(keys[i], "!"));
 
   errors.forEach((message) => notify(message, "error", 6000));
 }
@@ -161,4 +185,4 @@ async function loadLayers() {
 loadLayers();
 
 // Geliştirme sırasında tarayıcı konsolundan erişmek için
-window.app = { map, layers, popups, form, picker };
+window.app = { map, layers, popups, form, picker, distanceFilter };

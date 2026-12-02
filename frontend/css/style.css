@@ -1080,3 +1080,258 @@ cat >> frontend/css/style.css << 'EOF'
   font-size: 0.6875rem;
   color: var(--color-muted);
 }
+
+/* ==========================================================================
+   A modülü: alt düğme grubu
+   ========================================================================== */
+.fab-group {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 1000;
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+
+.fab-group .fab {
+  position: static;
+  transform: none;
+  white-space: nowrap;
+}
+
+body.is-picking .fab-group {
+  display: none;
+}
+
+/* ==========================================================================
+   A modülü: mesafe filtresi merkez işaretçisi
+   ========================================================================== */
+.distance-center {
+  background: none;
+  border: none;
+}
+
+.distance-center__ring {
+  position: relative;
+  display: block;
+  width: 30px;
+  height: 30px;
+  background: rgba(31, 35, 40, 0.12);
+  border: 2px solid #1f2328;
+  border-radius: 50%;
+  cursor: grab;
+}
+
+.distance-center__ring::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: #1f2328;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.leaflet-dragging .distance-center__ring {
+  cursor: grabbing;
+}
+
+/* ==========================================================================
+   A modülü: mesafe filtresi sonuç paneli (masaüstünde sol)
+   ========================================================================== */
+.distance-panel {
+  position: fixed;
+  top: 84px;
+  left: var(--gap);
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  width: 310px;
+  max-height: calc(100dvh - 170px);
+  font-size: 0.8125rem;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.distance-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 6px 16px;
+}
+
+.distance-panel__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* Yükleniyor göstergesi */
+.distance-panel.is-loading .distance-panel__title::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.distance-panel__controls {
+  padding: 0 16px 8px;
+}
+
+.distance-panel__label {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.distance-panel__label output {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primary);
+}
+
+.distance-panel__controls input[type="range"] {
+  width: 100%;
+  margin: 8px 0 2px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.distance-panel__scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.6875rem;
+  color: var(--color-muted);
+}
+
+.distance-panel__hint {
+  margin: 6px 0 0;
+  font-size: 0.6875rem;
+  color: var(--color-muted);
+}
+
+.distance-panel__summary {
+  margin: 0;
+  padding: 8px 16px;
+  font-weight: 600;
+  border-top: 1px solid var(--color-border);
+}
+
+.distance-panel__list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 8px 8px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.distance-item {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.distance-item:hover {
+  background: #f6f8fa;
+}
+
+.distance-item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.distance-item__symbol {
+  width: 16px;
+  height: 16px;
+}
+
+.distance-item__body {
+  min-width: 0;
+}
+
+.distance-item__body strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.distance-item__body small {
+  color: var(--color-muted);
+}
+
+.distance-item__dist {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.distance-panel__footer {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.distance-panel__footer .btn {
+  flex: 1;
+  padding: 0 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .distance-panel.is-loading .distance-panel__title::after { animation: none; }
+}
+
+/* ---- Mobil: alt düğmeler ve alttan açılan sonuç paneli ---- */
+@media (max-width: 768px) {
+  .fab-group {
+    bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .fab-group .fab {
+    padding: 0 16px;
+    font-size: 0.85rem;
+  }
+
+  body.has-distance-filter .fab-group {
+    display: none;
+  }
+
+  .distance-panel {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 50dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .distance-panel__hint {
+    display: none;
+  }
+}

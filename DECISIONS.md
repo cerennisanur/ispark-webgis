@@ -127,3 +127,45 @@
   (iOS'ta odaklanınca otomatik yakınlaştırmayı önlüyor).
 - İki katman renk ile birlikte **şekil** ile de ayrılıyor (daire / karo); renk
   ayrımı yapamayan kullanıcılar için.
+
+## 016 – Seçmeli modül: A (Frontend & Web CBS)
+
+A modülünün üç özelliği de uygulandı. Mevcut modüler yapı korunarak eklendi;
+`api.js`, `form.js`, `popup.js` ve `validation.js` değişmedi.
+
+### Mekânsal kümeleme
+- **Leaflet.markercluster 1.5** kullanıldı. Her katmanın kendi küme grubu var; böylece
+  İSPARK ve kullanıcı noktaları birbirine karışmıyor ve katman açma/kapama çalışıyor.
+- Küme yarıçapı 50 px; zoom 17 ve üzerinde kümeleme kapanıyor (sokak ölçeği).
+- Katman panelinden kümeleme açılıp kapatılabiliyor.
+- Veri bir kez yükleniyor; tema, kümeleme veya filtre değiştiğinde API'ye yeni istek
+  atılmadan eldeki veriden yeniden çiziliyor.
+
+### Temalandırma
+- Üç tema: **Katman** (kaynağa göre renk), **Otopark türü** (renk + SVG ikon),
+  **Doluluk oranı** (yeşil < %50 ≤ sarı < %85 ≤ kırmızı, gri = veri yok).
+- İSPARK (`AÇIK OTOPARK`, `KAPALI OTOPARK`, `YOL ÜSTÜ`) ve kullanıcı (`ACIK`, `KAPALI`,
+  `YOL_USTU`) tür değerleri ortak bir koda eşleniyor (`normalizeParkType`).
+- Şekil her temada kaynağı gösteriyor: **daire = İSPARK, kare = kullanıcı**. Renk ayrımı
+  yapamayan kullanıcılar için renk tek başına anlam taşımıyor.
+- Doluluk temasında küme rengi, içindeki otoparkların ortalama doluluğunu gösteriyor.
+- Lejant seçilen temaya göre otomatik güncelleniyor.
+- İkonlar inline SVG; dış ikon dosyası yok. Aynı görünümdeki işaretçiler aynı ikon
+  nesnesini paylaşıyor (önbellek).
+- **Sınırlılık:** Doluluk, ETL'in son çalıştırıldığı andaki değerdir; gerçek zamanlı değildir.
+  Popup'ta "Veri güncelleme" tarihi gösteriliyor.
+
+### Canlı mesafe filtresi
+- Kullanıcı haritada bir merkez seçiyor; varsayılan yarıçap **1 km** (250 m – 3 km
+  arasında kaydırıcıyla değiştirilebilir).
+- Hangi otoparkların yarıçap içinde olduğuna **sunucu** karar veriyor:
+  `GET /api/parks/nearby` → PostGIS `ST_DWithin` (geography) + `ST_Distance` ile sıralama.
+  Böylece mesafe, Dünya'nın eğriliği hesaba katılarak metre cinsinden doğru hesaplanıyor.
+- **Canlı güncelleme:** Merkez işaretçisi sürüklenebilir; daire ve yarıçap anında
+  değişiyor, sonuçlar kullanıcı 250 ms durduğunda tek istekle güncelleniyor (debounce).
+  Eski yanıtların yenilerin üzerine yazmaması için istek sıra numarası kullanılıyor.
+- Sonuç panelinde mesafeye göre sıralı liste; bir satıra tıklayınca harita o otoparka
+  gidiyor ve popup açılıyor. Katman panelindeki sayılar `görünen / toplam` biçiminde.
+- Merkez API'nin kabul ettiği İstanbul aralığının dışındaysa istek gönderilmiyor;
+  kullanıcıya açıklama gösteriliyor.
+- Filtre açıkken otopark eklenir veya silinirse sonuçlar otomatik yenileniyor.
