@@ -1,7 +1,7 @@
 /**
  * Uygulama ayarları. Ortama göre değişebilecek değerler yalnızca burada tutulur.
  */
-export const API_BASE_URL = "http://localhost:8000";
+export const API_BASE_URL = "http://localhost:8001";
 
 export const MAP_CONFIG = {
   center: [41.015, 28.979],   // [enlem, boylam] - İstanbul merkezi

@@ -62,7 +62,7 @@ Teknik kararlar ve gerekçeleri için: **[DECISIONS.md](DECISIONS.md)**
      │ fetch (JSON / GeoJSON)
      ▼
 ┌─────────────────────────────┐          ┌──────────────────────────────┐
-│ api  (FastAPI, :8000)       │ ───SQL──►│ db  (PostgreSQL 16 +         │
+│ api  (FastAPI, :8001)       │ ───SQL──►│ db  (PostgreSQL 16 +         │
 │ routers → services →        │          │      PostGIS 3.4, :5433)     │
 │ repositories                │          └──────────────────────────────┘
 └─────────────────────────────┘                        ▲
@@ -85,7 +85,7 @@ Başlangıç sırası: `db` hazır olunca → `etl` (veriyi yükleyip çıkar) v
 | Docker Engine | 24 veya üzeri |
 | Docker Compose | v2 (`docker compose` komutu) |
 | Git | Herhangi bir güncel sürüm |
-| Boş portlar | `5433` (veritabanı), `8000` (API), `8080` (harita) |
+| Boş portlar | `5433` (veritabanı), `8001` (API), `8080` (harita) |
 | Disk | ~2 GB (Docker imajları) |
 | İnternet | İSPARK API'si, harita altlığı (OpenStreetMap) ve Leaflet (unpkg CDN) için gerekli |
 
@@ -169,8 +169,8 @@ docker compose logs etl | grep INFO
 | Adres | İçerik |
 |---|---|
 | <http://localhost:8080> | Harita arayüzü |
-| <http://localhost:8000/docs> | API dokümantasyonu ve test arayüzü (Swagger) |
-| <http://localhost:8000/api/health> | API sağlık kontrolü |
+| <http://localhost:8001/docs> | API dokümantasyonu ve test arayüzü (Swagger) |
+| <http://localhost:8001/api/health> | API sağlık kontrolü |
 
 ---
 
@@ -182,7 +182,7 @@ docker compose logs etl | grep INFO
 |---|---|---|---|
 | `db` | `postgis/postgis:16-3.4` | `5433` → 5432 | Veritabanı; veri `pgdata` volume'ünde kalıcı |
 | `etl` | `python:3.12-slim` | – | İlçe sınırları + İSPARK verisini yükler, bir kez çalışıp çıkar |
-| `api` | `python:3.12-slim` | `8000` | FastAPI REST API |
+| `api` | `python:3.12-slim` | `8001` | FastAPI REST API |
 | `frontend` | `nginx:1.27-alpine` | `8080` → 80 | Statik harita arayüzü |
 
 Container'lar birbirine Docker ağı üzerinden `db:5432` ile bağlanır. `5433` yalnızca ana makineden
@@ -197,7 +197,7 @@ Container'lar birbirine Docker ağı üzerinden `db:5432` ile bağlanır. `5433`
 | `POSTGRES_PASSWORD` | `degistir_beni` | Veritabanı şifresi (**boş bırakılamaz**) |
 | `POSTGRES_HOST` | `localhost` | Docker dışından bağlanırken sunucu (container'larda otomatik `db`) |
 | `POSTGRES_PORT` | `5433` | Veritabanının ana makinede açıldığı port |
-| `API_PORT` | `8000` | API'nin ana makinede açıldığı port |
+| `API_PORT` | `8001` | API'nin ana makinede açıldığı port |
 | `FRONTEND_PORT` | `8080` | Haritanın ana makinede açıldığı port |
 | `CORS_ORIGINS` | `http://localhost:8080,...` | API'ye istek atabilecek frontend adresleri (virgülle ayrılmış) |
 
@@ -225,7 +225,7 @@ Container'lar birbirine Docker ağı üzerinden `db:5432` ile bağlanır. `5433`
 
 ## API uç noktaları
 
-Etkileşimli dokümantasyon: <http://localhost:8000/docs>
+Etkileşimli dokümantasyon: <http://localhost:8001/docs>
 
 | Yöntem | Uç nokta | Açıklama |
 |---|---|---|
@@ -266,15 +266,15 @@ Kurallara uymayan isteklere `422` döner; yanıt hangi alanın neden hatalı old
 
 ```bash
 # Yeni otopark ekle
-curl -X POST http://localhost:8000/api/user-parks \
+curl -X POST http://localhost:8001/api/user-parks \
   -H "Content-Type: application/json" \
   -d '{"name":"Kadıköy Rıhtım Açık Otoparkı","park_type":"ACIK","capacity":120,"lat":40.9909,"lng":29.0270}'
 
 # Taksim'in 1 km çevresindeki otoparklar
-curl "http://localhost:8000/api/parks/nearby?lat=41.0369&lng=28.9850&radius=1000"
+curl "http://localhost:8001/api/parks/nearby?lat=41.0369&lng=28.9850&radius=1000"
 
 # İlçe istatistikleri
-curl http://localhost:8000/api/stats/districts
+curl http://localhost:8001/api/stats/districts
 ```
 
 ---
@@ -378,9 +378,9 @@ docker compose up -d db
 python -m etl.load_districts
 python -m etl.load_ispark
 
-# 4. API (ayrı terminal)
+# 4. API (ayrı terminal; docker compose ile API zaten çalışıyorsa bu adımı atlayın)
 cd backend
-uvicorn app.main:app --reload          # http://localhost:8000/docs
+uvicorn app.main:app --reload --port 8001  # http://localhost:8001/docs
 
 # 5. Frontend (ayrı terminal, proje kök dizininden)
 cd frontend
@@ -410,7 +410,7 @@ Bu modda ETL ve API, `.env` dosyasındaki `POSTGRES_HOST=localhost` ve `POSTGRES
 
 | Belirti | Çözüm |
 |---|---|
-| `port is already allocated` | 5433, 8000 veya 8080 portunu başka bir uygulama kullanıyor. `.env` içinde `POSTGRES_PORT`, `API_PORT` veya `FRONTEND_PORT` değerini değiştirin. |
+| `port is already allocated` | 5433, 8001 veya 8080 portunu başka bir uygulama kullanıyor. `.env` içinde `POSTGRES_PORT`, `API_PORT` veya `FRONTEND_PORT` değerini değiştirin. |
 | `db` başlamıyor, logda şifre hatası | `.env` içinde `POSTGRES_PASSWORD` boş olmamalı. |
 | `etl` durumu `Exited (1)` | `docker compose logs etl` ile hatayı inceleyin. En sık neden: İSPARK API'sine erişilemiyor (internet). Bağlantı gelince `docker compose run --rm etl`. |
 | Harita açılıyor ama katmanlar boş, panelde `!` | Tarayıcı konsolunda (F12) CORS hatası varsa frontend adresini `CORS_ORIGINS` listesine ekleyip `docker compose up -d api` ile API'yi yeniden başlatın. |
