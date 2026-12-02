@@ -22,6 +22,93 @@
     <p class="app-subtitle">İstanbul otopark haritası</p>
   </header>
 
+  <!-- Yeni otopark ekleme düğmesi -->
+  <button type="button" id="add-park-btn" class="btn btn--primary fab">+ Otopark Ekle</button>
+
+  <!-- Konum seçme modu bilgi şeridi -->
+  <div id="pick-banner" class="pick-banner" role="status" hidden>
+    <span>Haritada otoparkın konumuna tıklayın</span>
+    <button type="button" class="btn btn--secondary" data-action="cancel-pick">İptal</button>
+  </div>
+
+  <!-- Otopark ekleme / düzenleme formu (modal) -->
+  <dialog id="park-dialog" class="modal" aria-labelledby="park-dialog-title">
+    <form id="park-form" class="park-form" novalidate>
+      <header class="modal__header">
+        <h2 id="park-dialog-title" class="modal__title">Yeni Otopark</h2>
+        <button type="button" class="modal__close" data-action="close" aria-label="Kapat">&times;</button>
+      </header>
+
+      <div class="modal__body">
+        <div class="form-error-summary" role="alert" hidden></div>
+
+        <div class="field">
+          <label for="f-name">Otopark adı <span class="req" aria-hidden="true">*</span></label>
+          <input id="f-name" name="name" type="text" required minlength="3" maxlength="200"
+                 autocomplete="off" placeholder="Ör. Kadıköy Rıhtım Açık Otoparkı"
+                 aria-describedby="e-name">
+          <p id="e-name" class="field__error" data-error-for="name"></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="f-type">Otopark tipi <span class="req" aria-hidden="true">*</span></label>
+            <select id="f-type" name="park_type" required aria-describedby="e-type">
+              <option value="">Seçin…</option>
+              <option value="ACIK">Açık otopark</option>
+              <option value="KAPALI">Kapalı otopark</option>
+              <option value="YOL_USTU">Yol üstü otopark</option>
+            </select>
+            <p id="e-type" class="field__error" data-error-for="park_type"></p>
+          </div>
+
+          <div class="field">
+            <label for="f-capacity">Kapasite (araç) <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-capacity" name="capacity" type="number" required min="1" max="10000" step="1"
+                   inputmode="numeric" placeholder="1 – 10.000" aria-describedby="e-capacity">
+            <p id="e-capacity" class="field__error" data-error-for="capacity"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-desc">Açıklama</label>
+          <textarea id="f-desc" name="description" rows="3" maxlength="500"
+                    placeholder="İsteğe bağlı" aria-describedby="e-desc h-desc"></textarea>
+          <div class="field__meta">
+            <p id="e-desc" class="field__error" data-error-for="description"></p>
+            <span id="h-desc" class="field__hint"><span data-counter="description">0</span>/500</span>
+          </div>
+        </div>
+
+        <fieldset class="field field--location">
+          <legend>Konum <span class="req" aria-hidden="true">*</span></legend>
+          <div class="field-row">
+            <div class="field">
+              <label for="f-lat">Enlem (WGS84)</label>
+              <input id="f-lat" name="lat" type="number" required step="any" min="40.7" max="41.7"
+                     inputmode="decimal" aria-describedby="e-lat">
+              <p id="e-lat" class="field__error" data-error-for="lat"></p>
+            </div>
+            <div class="field">
+              <label for="f-lng">Boylam (WGS84)</label>
+              <input id="f-lng" name="lng" type="number" required step="any" min="27.9" max="30"
+                     inputmode="decimal" aria-describedby="e-lng">
+              <p id="e-lng" class="field__error" data-error-for="lng"></p>
+            </div>
+          </div>
+          <button type="button" class="btn btn--secondary btn--block" data-action="pick">
+            Haritadan konum seç
+          </button>
+        </fieldset>
+      </div>
+
+      <footer class="modal__footer">
+        <button type="button" class="btn btn--secondary" data-action="close">İptal</button>
+        <button type="submit" class="btn btn--primary" data-role="submit">Kaydet</button>
+      </footer>
+    </form>
+  </dialog>
+
   <!-- Uygulama giriş noktası (ES modülü) -->
   <script type="module" src="js/main.js"></script>
 </body>

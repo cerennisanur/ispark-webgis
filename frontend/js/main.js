@@ -1,20 +1,62 @@
 /**
  * Uygulama giriş noktası. Modülleri başlatır ve birbirine bağlar.
+ * Modüller birbirini doğrudan tanımaz; aralarındaki iletişimi bu dosya kurar.
  */
-import { createMap } from "./map.js";
-import { createParkLayers } from "./layers.js";
+import { createUserPark, updateUserPark } from "./api.js";
+import { createParkForm } from "./form.js";
 import { createLayerPanel } from "./layerPanel.js";
-import { createPopupController } from "./popup.js";
+import { createParkLayers } from "./layers.js";
+import { createMap } from "./map.js";
 import { notify } from "./notify.js";
+import { createLocationPicker } from "./picker.js";
+import { createPopupController } from "./popup.js";
 
-// ---- Harita ----
+// ---- Harita ve konum seçici ----
 const map = createMap("map");
+const picker = createLocationPicker(map);
+
+// ---- Taslak işaretçi: formda seçili konumu haritada gösterir ----
+const DRAFT_ICON = L.divIcon({
+  className: "draft-marker",
+  html: '<span class="draft-marker__pin"></span>',
+  iconSize: [22, 22],
+  iconAnchor: [11, 11],
+});
+let draftMarker = null;
+
+function setDraft({ lat, lng }) {
+  if (!draftMarker) {
+    draftMarker = L.marker([lat, lng], { icon: DRAFT_ICON, interactive: false, zIndexOffset: 1000 }).addTo(map);
+  } else {
+    draftMarker.setLatLng([lat, lng]);
+  }
+}
+
+function clearDraft() {
+  draftMarker?.remove();
+  draftMarker = null;
+}
+
+// ---- Form ----
+const form = createParkForm({
+  onSubmit: handleFormSubmit,
+  onPickLocation: () =>
+    picker.start({
+      onPick: (latlng) => {
+        form.setLocation(latlng);
+        form.show();
+      },
+      onCancel: () => form.show(),
+    }),
+  onLocationChange: setDraft,
+  onClose: clearDraft,
+});
 
 // ---- Popup ----
 const popups = createPopupController(map, {
   onEdit: (park) => {
-    // 5. parçada burada düzenleme formu açılacak
-    notify(`"${park.name}" için düzenleme 5. parçada eklenecek`);
+    popups.close();
+    form.openEdit(park);
   },
   onDelete: (park) => {
     // 5. parçada burada silme onayı açılacak
@@ -24,7 +66,10 @@ const popups = createPopupController(map, {
 
 // ---- Katmanlar ----
 const layers = createParkLayers(map, {
-  onParkClick: ({ source, id, latlng }) => popups.open({ source, id, latlng }),
+  onParkClick: ({ source, id, latlng }) => {
+    if (picker.active) return;   // Konum seçerken popup açılmasın
+    popups.open({ source, id, latlng });
+  },
 });
 
 // ---- Katman paneli ----
@@ -33,7 +78,37 @@ const layerPanel = createLayerPanel(map, [
   { key: "user", label: "Kullanıcı otoparkları", layer: layers.userLayer, swatchClass: "swatch--user" },
 ]);
 
-// ---- Veriyi yükle ----
+// ---- "+ Otopark Ekle" ----
+document.getElementById("add-park-btn").addEventListener("click", () => {
+  picker.start({ onPick: (latlng) => form.openCreate(latlng) });
+});
+
+// ---- Form gönderimi: ekleme veya güncelleme ----
+async function handleFormSubmit({ mode, id, data }) {
+  try {
+    const saved = mode === "edit" ? await updateUserPark(id, data) : await createUserPark(data);
+    form.close();
+    await refreshUserLayer();
+    notify(mode === "edit" ? "Otopark güncellendi" : "Otopark eklendi", "success");
+
+    // Kaydedilen otoparkın popup'ını aç
+    const { lat, lng } = saved.coordinates.wgs84;
+    popups.open({ source: "user", id: saved.id, latlng: L.latLng(lat, lng) });
+  } catch (err) {
+    if (err.status === 422) {
+      form.showServerErrors(err.detail);   // Ör. "Seçilen nokta İstanbul ilçe sınırları içinde değil"
+    } else {
+      notify(err.message, "error", 6000);
+    }
+  }
+}
+
+// ---- Veri yükleme ----
+async function refreshUserLayer() {
+  const count = await layers.loadUser();
+  layerPanel.setCount("user", count);
+}
+
 async function loadLayers() {
   const keys = ["ispark", "user"];
   const results = await Promise.allSettled([layers.loadIspark(), layers.loadUser()]);
@@ -48,11 +123,10 @@ async function loadLayers() {
     }
   });
 
-  // Aynı hata iki katmanda da olduysa tek bildirim göster
   errors.forEach((message) => notify(message, "error", 6000));
 }
 
 loadLayers();
 
 // Geliştirme sırasında tarayıcı konsolundan erişmek için
-window.app = { map, layers, popups };
+window.app = { map, layers, popups, form, picker };

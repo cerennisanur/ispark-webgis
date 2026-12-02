@@ -471,3 +471,297 @@ body {
 .park-popup__actions .btn {
   flex: 1;
 }
+
+/* ==========================================================================
+   Genel: hidden özniteliği her zaman gizlesin
+   ========================================================================== */
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   "+ Otopark Ekle" düğmesi (alt orta)
+   ========================================================================== */
+.fab {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 1000;
+  min-height: 44px;
+  padding: 0 22px;
+  font-size: 0.9rem;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+}
+
+/* ==========================================================================
+   Konum seçme modu
+   ========================================================================== */
+body.is-picking .leaflet-container,
+body.is-picking .leaflet-interactive {
+  cursor: crosshair !important;
+}
+
+body.is-picking .fab {
+  display: none;
+}
+
+.pick-banner {
+  position: fixed;
+  top: var(--gap);
+  left: 50%;
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  font-size: 0.875rem;
+  color: #ffffff;
+  background: var(--color-text);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.pick-banner .btn {
+  min-height: 32px;
+  border-radius: 999px;
+}
+
+/* Seçilen noktayı gösteren taslak işaretçi */
+.draft-marker {
+  background: none;
+  border: none;
+}
+
+.draft-marker__pin {
+  display: block;
+  width: 22px;
+  height: 22px;
+  background: rgba(232, 89, 12, 0.25);
+  border: 3px solid var(--color-user);
+  border-radius: 50%;
+  animation: draft-pulse 1.4s ease-out infinite;
+}
+
+@keyframes draft-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(232, 89, 12, 0.5); }
+  100% { box-shadow: 0 0 0 14px rgba(232, 89, 12, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draft-marker__pin { animation: none; }
+}
+
+/* ==========================================================================
+   Modal (<dialog>)
+   ========================================================================== */
+.modal {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  color: var(--color-text);
+  border: none;
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.modal::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.park-form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+}
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modal__title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.modal__close {
+  width: 36px;
+  height: 36px;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-muted);
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.modal__close:hover { background: #f0f3f6; }
+
+.modal__body {
+  padding: 16px 20px 4px;
+  overflow-y: auto;
+}
+
+.modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* ==========================================================================
+   Form alanları
+   ========================================================================== */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.field label,
+.field legend {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.field legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.req {
+  color: var(--color-danger);
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 16px;               /* iOS'ta odaklanınca sayfa yakınlaşmasın */
+  color: var(--color-text);
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.2);
+}
+
+.field .is-invalid {
+  border-color: var(--color-danger);
+  background: #fff8f8;
+}
+
+.field .is-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(207, 34, 46, 0.2);
+}
+
+.field__error {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-danger);
+}
+
+.field__error:empty {
+  display: none;
+}
+
+.field__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.field__hint {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field-row > .field {
+  margin-bottom: 8px;
+}
+
+.field--location {
+  padding: 12px;
+  background: #f6f8fa;
+  border-radius: 10px;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.form-error-summary {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  font-size: 0.8125rem;
+  color: var(--color-danger);
+  background: #ffebe9;
+  border-radius: 8px;
+}
+
+/* ---- Mobil: form alttan açılan panel gibi ---- */
+@media (max-width: 768px) {
+  .fab {
+    bottom: 20px;
+  }
+
+  .pick-banner {
+    top: 64px;
+    font-size: 0.8125rem;
+  }
+
+  .modal {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 92dvh;
+    margin: auto 0 0;            /* Ekranın altına yasla */
+    border-radius: 16px 16px 0 0;
+  }
+
+  .park-form {
+    max-height: 92dvh;
+  }
+
+  .field-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .modal__footer .btn {
+    flex: 1;
+  }
+}
