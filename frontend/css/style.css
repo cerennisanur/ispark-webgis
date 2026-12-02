@@ -253,3 +253,221 @@ body {
     top: 64px;
   }
 }
+
+/* ==========================================================================
+   Düğmeler (popup ve formda ortak)
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  color: #ffffff;
+  background: var(--color-primary);
+}
+.btn--primary:hover:not(:disabled) { background: #1a5fd0; }
+
+.btn--secondary {
+  color: var(--color-text);
+  background: #f6f8fa;
+  border-color: var(--color-border);
+}
+.btn--secondary:hover:not(:disabled) { background: #eef1f4; }
+
+.btn--danger {
+  color: var(--color-danger);
+  background: #ffffff;
+  border-color: #f0b8bc;
+}
+.btn--danger:hover:not(:disabled) { background: #fff1f2; }
+
+/* ==========================================================================
+   Popup
+   ========================================================================== */
+.park-popup-wrapper .leaflet-popup-content-wrapper {
+  border-radius: var(--radius);
+}
+
+.park-popup-wrapper .leaflet-popup-content {
+  margin: 14px 16px;
+}
+
+.park-popup {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.park-popup--state {
+  padding: 6px 0;
+  color: var(--color-muted);
+}
+
+.park-popup--state.is-error {
+  color: var(--color-danger);
+}
+
+.park-popup__header {
+  margin-bottom: 10px;
+  padding-right: 12px;           /* Kapat (×) düğmesine yer */
+}
+
+.park-popup__title {
+  margin: 6px 0 2px;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.park-popup__meta {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.park-popup__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin: 0 0 10px;
+}
+
+.park-popup__grid dt {
+  font-size: 0.6875rem;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.park-popup__grid dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.park-popup__desc {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  background: #f6f8fa;
+  border-radius: 6px;
+  white-space: pre-line;         /* Açıklamadaki satır sonları korunsun */
+}
+
+/* ---- Rozetler ---- */
+.badge {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 2px 8px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.badge--ispark { color: #ffffff; background: var(--color-primary); }
+.badge--user   { color: #ffffff; background: var(--color-user); }
+.badge--open   { color: var(--color-success); background: #dafbe1; }
+.badge--closed { color: var(--color-danger);  background: #ffebe9; }
+
+/* ---- Doluluk çubuğu ---- */
+.occupancy {
+  margin-bottom: 10px;
+}
+
+.occupancy__label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+}
+
+.occupancy__track {
+  height: 6px;
+  overflow: hidden;
+  background: #eef1f4;
+  border-radius: 999px;
+}
+
+.occupancy__fill        { height: 100%; border-radius: 999px; }
+.occupancy__fill--low   { background: var(--color-success); }
+.occupancy__fill--mid   { background: #d4a72c; }
+.occupancy__fill--high  { background: var(--color-danger); }
+
+/* ---- Koordinat tablosu ---- */
+.park-popup__coords h3 {
+  margin: 0 0 4px;
+  font-size: 0.6875rem;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.park-popup__coords table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.park-popup__coords th {
+  padding: 4px 8px 4px 0;
+  font-weight: 600;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.park-popup__coords th small {
+  display: block;
+  font-size: 0.625rem;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.park-popup__coords td {
+  padding: 4px 0;
+  color: var(--color-muted);
+}
+
+.park-popup__coords td:last-child {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--color-text);
+  text-align: right;
+}
+
+.park-popup__coords .row-sep th,
+.park-popup__coords .row-sep td {
+  border-top: 1px solid var(--color-border);
+}
+
+.park-popup__footer {
+  margin-top: 10px;
+  font-size: 0.6875rem;
+  color: var(--color-muted);
+}
+
+.park-popup__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.park-popup__actions .btn {
+  flex: 1;
+}

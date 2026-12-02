@@ -4,17 +4,27 @@
 import { createMap } from "./map.js";
 import { createParkLayers } from "./layers.js";
 import { createLayerPanel } from "./layerPanel.js";
+import { createPopupController } from "./popup.js";
 import { notify } from "./notify.js";
 
 // ---- Harita ----
 const map = createMap("map");
 
+// ---- Popup ----
+const popups = createPopupController(map, {
+  onEdit: (park) => {
+    // 5. parçada burada düzenleme formu açılacak
+    notify(`"${park.name}" için düzenleme 5. parçada eklenecek`);
+  },
+  onDelete: (park) => {
+    // 5. parçada burada silme onayı açılacak
+    notify(`"${park.name}" için silme 5. parçada eklenecek`);
+  },
+});
+
 // ---- Katmanlar ----
 const layers = createParkLayers(map, {
-  onParkClick: ({ source, id }) => {
-    // 3. parçada burada popup açılacak
-    console.info("Tıklanan otopark:", source, id);
-  },
+  onParkClick: ({ source, id, latlng }) => popups.open({ source, id, latlng }),
 });
 
 // ---- Katman paneli ----
@@ -45,4 +55,4 @@ async function loadLayers() {
 loadLayers();
 
 // Geliştirme sırasında tarayıcı konsolundan erişmek için
-window.app = { map, layers };
+window.app = { map, layers, popups };
