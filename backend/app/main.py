@@ -1,8 +1,9 @@
 """İSPARK Web GIS REST API giriş noktası."""
-from fastapi import FastAPI
-from fastapi.responses import RedirectResponse
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, RedirectResponse
 
-from app.routers import health
+from app.exceptions import NotFoundError
+from app.routers import health, ispark_parks
 
 app = FastAPI(
     title="İSPARK Web GIS API",
@@ -11,6 +12,12 @@ app = FastAPI(
 )
 
 app.include_router(health.router)
+app.include_router(ispark_parks.router)
+
+
+@app.exception_handler(NotFoundError)
+def not_found_handler(request: Request, exc: NotFoundError):
+    return JSONResponse(status_code=404, content={"detail": str(exc)})
 
 
 @app.get("/", include_in_schema=False)
