@@ -3,7 +3,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from app.exceptions import BusinessRuleError, NotFoundError
-from app.routers import health, ispark_parks, user_parks
+from app.routers import health, ispark_parks, parks, stats, user_parks
 
 app = FastAPI(
     title="İSPARK Web GIS API",
@@ -14,6 +14,8 @@ app = FastAPI(
 app.include_router(health.router)
 app.include_router(ispark_parks.router)
 app.include_router(user_parks.router)
+app.include_router(parks.router)
+app.include_router(stats.router)
 
 
 @app.exception_handler(NotFoundError)
