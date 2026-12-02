@@ -67,3 +67,63 @@
   CORS ara katmanı eklendi.
 - Herkese izin vermek (`*`) yerine yalnızca `.env` içindeki `CORS_ORIGINS`
   listesindeki adreslere izin veriliyor.
+
+## 012 – Harita kütüphanesi: Leaflet 1.9
+
+- Ödevin izin verdiği dört kütüphane (ESRI JS API, Mapbox GL JS, MapLibre GL, Leaflet)
+  arasından **Leaflet** seçildi.
+- **Gerekçe:**
+  - Veri boyutu küçük (~233 nokta); vektör karo veya WebGL gerektirmiyor.
+  - Tek `<script>` satırıyla kurulum; API anahtarı veya derleme adımı yok.
+  - GeoJSON'u doğrudan okuyabiliyor (`L.geoJSON`); API çıktısı dönüşümsüz kullanılıyor.
+  - Kümeleme gibi ileri özellikler için olgun eklenti ekosistemi (ör. Leaflet.markercluster).
+- Altlık harita: OpenStreetMap karoları (atıf sağ altta gösteriliyor).
+
+## 013 – Frontend mimarisi: framework'süz ES modülleri
+
+- React/Vue gibi bir framework kullanılmadı; HTML5, CSS3 ve tarayıcıların yerleşik
+  ES modülleri (`import`/`export`) kullanıldı. Derleme adımı veya `npm` gerekmiyor.
+- Kod görevlere göre modüllere ayrıldı:
+
+  | Modül | Sorumluluk |
+  |---|---|
+  | `config.js` | API adresi ve harita ayarları |
+  | `api.js` | REST API ile konuşan **tek** modül (`fetch`) |
+  | `map.js` | Harita, altlık, zoom, ölçek, imleç koordinatı |
+  | `layers.js` | İki GeoJSON katmanı ve yenilenmesi |
+  | `layerPanel.js` | Katman açma/kapama, lejant, kayıt sayısı |
+  | `popup.js` | Detay popup'ı, çift koordinat tablosu |
+  | `picker.js` | Haritada konum seçme modu |
+  | `form.js` | Modal form, alan doğrulaması, sunucu hatalarını gösterme |
+  | `validation.js` | Doğrulama kuralları (Pydantic şemasıyla aynı) |
+  | `confirm.js` | Onay penceresi |
+  | `notify.js` | Bildirimler |
+  | `main.js` | Modülleri birbirine bağlayan giriş noktası |
+
+- **Harita ve form modülleri birbirini tanımıyor.** İletişim geri çağırmalarla
+  (callback) `main.js` üzerinden kuruluyor. Örneğin `layers.js` yalnızca "otoparka
+  tıklandı" bilgisini veriyor; popup açma kararını `main.js` veriyor.
+
+## 014 – Kullanıcı deneyimi, doğrulama ve güvenlik
+
+- Ekleme ve düzenleme aynı modal formu kullanıyor; modal için HTML5 `<dialog>`
+  elemanı tercih edildi (Esc ile kapanma, arka plan karartma, odak yönetimi yerleşik).
+- Yeni kayıt: "+ Otopark Ekle" → haritada konum seçme → form, koordinatlar dolu açılıyor.
+  Seçilen konum haritada taslak işaretçiyle gösteriliyor.
+- Doğrulama: alandan çıkınca ve gönderimde; hatalı alan düzeltildikçe mesaj anında
+  kayboluyor. API'nin 422 yanıtları (ör. ilçe dışı nokta) ilgili alanın altına yazılıyor.
+- Silme işleminde onay penceresi var; odak varsayılan olarak "Vazgeç" düğmesinde.
+- **XSS koruması:** Kullanıcıdan gelen metinler (ad, açıklama) popup'ta HTML olarak
+  yorumlanmadan, kaçışlanarak (`esc()`) veya `textContent` ile gösteriliyor.
+- Hızlı art arda tıklamalarda eski isteğin yanıtı yenisinin üzerine yazılmıyor
+  (istek sıra numarası).
+
+## 015 – Responsive tasarım
+
+- Harita `100vw × 100dvh` (full extent); `dvh` mobilde adres çubuğu payını hesaba katıyor.
+- 768 px altında: katman paneli kapalı başlıyor, form ekranın altından açılan bir
+  panele dönüşüyor, form alanları alt alta diziliyor, imleç koordinatı gizleniyor.
+- Dokunmatik hedefler en az 32–44 px; form alanlarında 16 px yazı boyutu
+  (iOS'ta odaklanınca otomatik yakınlaştırmayı önlüyor).
+- İki katman renk ile birlikte **şekil** ile de ayrılıyor (daire / karo); renk
+  ayrımı yapamayan kullanıcılar için.

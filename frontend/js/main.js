@@ -2,7 +2,8 @@
  * Uygulama giriş noktası. Modülleri başlatır ve birbirine bağlar.
  * Modüller birbirini doğrudan tanımaz; aralarındaki iletişimi bu dosya kurar.
  */
-import { createUserPark, updateUserPark } from "./api.js";
+import { createUserPark, deleteUserPark, updateUserPark } from "./api.js";
+import { confirmDialog } from "./confirm.js";
 import { createParkForm } from "./form.js";
 import { createLayerPanel } from "./layerPanel.js";
 import { createParkLayers } from "./layers.js";
@@ -58,10 +59,7 @@ const popups = createPopupController(map, {
     popups.close();
     form.openEdit(park);
   },
-  onDelete: (park) => {
-    // 5. parçada burada silme onayı açılacak
-    notify(`"${park.name}" için silme 5. parçada eklenecek`);
-  },
+  onDelete: handleDelete,
 });
 
 // ---- Katmanlar ----
@@ -83,7 +81,7 @@ document.getElementById("add-park-btn").addEventListener("click", () => {
   picker.start({ onPick: (latlng) => form.openCreate(latlng) });
 });
 
-// ---- Form gönderimi: ekleme veya güncelleme ----
+// ---- Ekleme / güncelleme ----
 async function handleFormSubmit({ mode, id, data }) {
   try {
     const saved = mode === "edit" ? await updateUserPark(id, data) : await createUserPark(data);
@@ -97,6 +95,33 @@ async function handleFormSubmit({ mode, id, data }) {
   } catch (err) {
     if (err.status === 422) {
       form.showServerErrors(err.detail);   // Ör. "Seçilen nokta İstanbul ilçe sınırları içinde değil"
+    } else {
+      notify(err.message, "error", 6000);
+    }
+  }
+}
+
+// ---- Silme ----
+async function handleDelete(park) {
+  const confirmed = await confirmDialog({
+    title: "Otoparkı sil",
+    message: `"${park.name}" kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
+    confirmText: "Sil",
+    danger: true,
+  });
+  if (!confirmed) return;
+
+  try {
+    await deleteUserPark(park.id);
+    popups.close();
+    await refreshUserLayer();
+    notify("Otopark silindi", "success");
+  } catch (err) {
+    if (err.status === 404) {
+      // Başka bir sekmede zaten silinmiş olabilir: haritayı güncelle
+      popups.close();
+      await refreshUserLayer();
+      notify("Bu otopark zaten silinmiş", "info");
     } else {
       notify(err.message, "error", 6000);
     }

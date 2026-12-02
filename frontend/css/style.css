@@ -765,3 +765,52 @@ body.is-picking .fab {
     flex: 1;
   }
 }
+
+/* ==========================================================================
+   Onay penceresi
+   ========================================================================== */
+.modal--confirm {
+  width: min(400px, calc(100vw - 32px));
+}
+
+.confirm {
+  padding: 20px;
+}
+
+.confirm__message {
+  margin: 8px 0 20px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.confirm__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn--danger-solid {
+  color: #ffffff;
+  background: var(--color-danger);
+}
+.btn--danger-solid:hover:not(:disabled) { background: #a40e26; }
+
+@media (max-width: 768px) {
+  .modal--confirm {
+    width: 100vw;
+  }
+
+  .confirm {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .confirm__actions .btn {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .fab {
+    bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+}
