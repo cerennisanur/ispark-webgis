@@ -1,68 +1,133 @@
 /**
- * Katman modülü: İSPARK ve kullanıcı otoparkı katmanlarını oluşturur ve doldurur.
+ * Katman modülü: İSPARK ve kullanıcı otoparkı katmanlarını yönetir.
+ *   - Kümeleme açık/kapalı
+ *   - Temaya göre semboloji
+ *   - Filtre (mesafe filtresi için: yalnızca belirli ID'leri göster)
  * Form hakkında hiçbir şey bilmez; tıklama olayını dışarıya (main.js) bildirir.
  */
 import { getIsparkParks, getUserParks } from "./api.js";
+import { createClusterIcon, getMarkerIcon } from "./theme.js";
 
-// 1. katman: İSPARK - mavi daire
-const ISPARK_STYLE = {
-  radius: 7,
-  color: "#ffffff",
-  weight: 2,
-  fillColor: "#1f6feb",
-  fillOpacity: 0.9,
-};
-
-// 2. katman: kullanıcı - turuncu karo (renk + farklı şekil: renk körü dostu)
-const USER_ICON = L.divIcon({
-  className: "user-marker",
-  html: '<span class="user-marker__shape"></span>',
-  iconSize: [18, 18],
-  iconAnchor: [9, 9],
-  tooltipAnchor: [0, -10],
-});
+const SOURCES = ["ispark", "user"];
+const LOADERS = { ispark: getIsparkParks, user: getUserParks };
 
 /**
  * @param {L.Map} map
- * @param {{onParkClick?: Function}} handlers - Bir otoparka tıklanınca çağrılır
+ * @param {{onParkClick?: Function}} handlers
  */
 export function createParkLayers(map, { onParkClick } = {}) {
-  const isparkLayer = L.geoJSON(null, {
-    pointToLayer: (feature, latlng) => L.circleMarker(latlng, ISPARK_STYLE),
-    onEachFeature: (feature, layer) => bindFeature(feature, layer, "ispark", onParkClick),
-  }).addTo(map);
+  const state = {
+    theme: "layer",
+    clustering: true,
+    filter: null,                     // null veya { ispark: Set<id>, user: Set<id> }
+  };
+  const data = { ispark: null, user: null };   // Son yüklenen FeatureCollection'lar
+  const visible = { ispark: 0, user: 0 };
+  const groups = {};
 
-  const userLayer = L.geoJSON(null, {
-    pointToLayer: (feature, latlng) =>
-      L.marker(latlng, { icon: USER_ICON, title: feature.properties.name, riseOnHover: true }),
-    onEachFeature: (feature, layer) => bindFeature(feature, layer, "user", onParkClick),
-  }).addTo(map);
-
-  /** API'den İSPARK verisini çeker, katmanı yeniler, kayıt sayısını döndürür. */
-  async function loadIspark() {
-    const collection = await getIsparkParks();
-    isparkLayer.clearLayers();
-    isparkLayer.addData(collection);
-    return collection.features.length;
+  for (const source of SOURCES) {
+    const clustered = L.markerClusterGroup({
+      maxClusterRadius: 50,
+      disableClusteringAtZoom: 17,    // Sokak ölçeğinde her nokta tek tek
+      spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false,
+      chunkedLoading: true,
+      iconCreateFunction: (cluster) => createClusterIcon(cluster, source, state.theme),
+    });
+    const plain = L.featureGroup();
+    // Katman paneli bu kapsayıcıyı açıp kapatır; içinde kümeli veya düz grup durur
+    const container = L.layerGroup([clustered]).addTo(map);
+    groups[source] = { clustered, plain, container };
   }
 
-  /** API'den kullanıcı otoparklarını çeker, katmanı yeniler, kayıt sayısını döndürür. */
-  async function loadUser() {
-    const collection = await getUserParks();
-    userLayer.clearLayers();
-    userLayer.addData(collection);
-    return collection.features.length;
+  // ---- Çizim ----
+  function render(source) {
+    const { clustered, plain } = groups[source];
+    clustered.clearLayers();
+    plain.clearLayers();
+
+    const collection = data[source];
+    if (!collection) {
+      visible[source] = 0;
+      return;
+    }
+
+    const markers = L.geoJSON(collection, {
+      filter: (feature) => !state.filter || state.filter[source]?.has(feature.properties.id),
+      pointToLayer: (feature, latlng) =>
+        L.marker(latlng, {
+          icon: getMarkerIcon(source, feature.properties, state.theme),
+          title: feature.properties.name,
+          riseOnHover: true,
+        }),
+      onEachFeature: (feature, layer) => bindFeature(feature, layer, source, onParkClick),
+    }).getLayers();
+
+    visible[source] = markers.length;
+    if (state.clustering) clustered.addLayers(markers);
+    else markers.forEach((m) => plain.addLayer(m));
   }
 
-  return { isparkLayer, userLayer, loadIspark, loadUser };
+  function renderAll() {
+    SOURCES.forEach(render);
+  }
+
+  // ---- Veri yükleme ----
+  async function load(source) {
+    data[source] = await LOADERS[source]();
+    render(source);
+    return data[source].features.length;
+  }
+
+  // ---- Dışarıya açılan ayarlar ----
+  function setClustering(enabled) {
+    state.clustering = enabled;
+    for (const source of SOURCES) {
+      const { clustered, plain, container } = groups[source];
+      container.clearLayers();
+      container.addLayer(enabled ? clustered : plain);
+    }
+    renderAll();
+  }
+
+  function setTheme(theme) {
+    state.theme = theme;
+    renderAll();
+  }
+
+  /** @param {null | {ispark: Iterable<number>, user: Iterable<number>}} filter */
+  function setFilter(filter) {
+    state.filter = filter
+      ? { ispark: new Set(filter.ispark ?? []), user: new Set(filter.user ?? []) }
+      : null;
+    renderAll();
+  }
+
+  /** Panelde gösterilecek sayı: filtre yoksa "233", varsa "7 / 233". */
+  function countLabel(source) {
+    const total = data[source]?.features.length;
+    if (total === undefined) return "…";
+    return state.filter ? `${visible[source]} / ${total}` : String(total);
+  }
+
+  return {
+    isparkLayer: groups.ispark.container,
+    userLayer: groups.user.container,
+    loadIspark: () => load("ispark"),
+    loadUser: () => load("user"),
+    setClustering,
+    setTheme,
+    setFilter,
+    countLabel,
+  };
 }
 
 /** Her noktaya üzerine gelince ad gösteren tooltip ve tıklama olayı bağlar. */
 function bindFeature(feature, layer, source, onParkClick) {
-  layer.bindTooltip(feature.properties.name, { direction: "top", offset: [0, -6] });
+  layer.bindTooltip(feature.properties.name, { direction: "top" });
 
   layer.on("click", (e) => {
-    L.DomEvent.stopPropagation(e);   // Tıklama haritaya geçmesin (4. parçada önemli)
+    L.DomEvent.stopPropagation(e);
     onParkClick?.({ source, id: feature.properties.id, latlng: e.latlng, layer });
   });
 }

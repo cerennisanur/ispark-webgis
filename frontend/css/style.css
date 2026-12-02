@@ -814,3 +814,269 @@ body.is-picking .fab {
     bottom: calc(20px + env(safe-area-inset-bottom));
   }
 }
+
+/* ==========================================================================
+   A modülü: işaretçiler (tüm temalar)
+   ========================================================================== */
+.park-marker {
+  background: none;
+  border: none;
+}
+
+.pm {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #ffffff;
+  background: var(--pm-fill);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.pm--ispark { border-radius: 50%; }
+
+.pm--user {
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--color-user), 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.pm svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ==========================================================================
+   A modülü: küme daireleri
+   ========================================================================== */
+.park-cluster {
+  background: none;
+  border: none;
+}
+
+.pc {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--pc-fill);
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--pc-fill) 30%, transparent),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.pc--user {
+  border-radius: 12px;
+}
+
+/* ==========================================================================
+   A modülü: katman paneli bölümleri ve lejant
+   ========================================================================== */
+.layer-panel__body {
+  padding: 0 14px 12px;
+}
+
+.layer-panel__body .layer-panel__list {
+  padding: 0;
+}
+
+.layer-panel__swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.layer-panel__section {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+.layer-panel__field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.layer-panel__select {
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 0.875rem;
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.legend {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  font-size: 0.8125rem;
+}
+
+.legend__symbol {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+}
+
+.legend__note {
+  margin-top: 6px;
+  font-size: 0.6875rem;
+  color: var(--color-muted);
+}
+EOF7
+cat >> frontend/css/style.css << 'EOF'
+
+/* ==========================================================================
+   A modülü: işaretçiler (tüm temalar)
+   ========================================================================== */
+.park-marker {
+  background: none;
+  border: none;
+}
+
+.pm {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #ffffff;
+  background: var(--pm-fill);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.pm--ispark { border-radius: 50%; }
+
+.pm--user {
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--color-user), 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.pm svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ==========================================================================
+   A modülü: küme daireleri
+   ========================================================================== */
+.park-cluster {
+  background: none;
+  border: none;
+}
+
+.pc {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--pc-fill);
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--pc-fill) 30%, transparent),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.pc--user {
+  border-radius: 12px;
+}
+
+/* ==========================================================================
+   A modülü: katman paneli bölümleri ve lejant
+   ========================================================================== */
+.layer-panel__body {
+  padding: 0 14px 12px;
+}
+
+.layer-panel__body .layer-panel__list {
+  padding: 0;
+}
+
+.layer-panel__swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.layer-panel__section {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+.layer-panel__field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.layer-panel__select {
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 0.875rem;
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.legend {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  font-size: 0.8125rem;
+}
+
+.legend__symbol {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+}
+
+.legend__note {
+  margin-top: 6px;
+  font-size: 0.6875rem;
+  color: var(--color-muted);
+}

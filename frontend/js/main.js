@@ -70,11 +70,20 @@ const layers = createParkLayers(map, {
   },
 });
 
-// ---- Katman paneli ----
-const layerPanel = createLayerPanel(map, [
-  { key: "ispark", label: "İSPARK otoparkları", layer: layers.isparkLayer, swatchClass: "swatch--ispark" },
-  { key: "user", label: "Kullanıcı otoparkları", layer: layers.userLayer, swatchClass: "swatch--user" },
-]);
+// ---- Katman paneli: açma/kapama, kümeleme, temalandırma ----
+const layerPanel = createLayerPanel(map, {
+  items: [
+    { key: "ispark", label: "İSPARK otoparkları", layer: layers.isparkLayer },
+    { key: "user", label: "Kullanıcı otoparkları", layer: layers.userLayer },
+  ],
+  onClusteringChange: (enabled) => layers.setClustering(enabled),
+  onThemeChange: (theme) => layers.setTheme(theme),
+});
+
+function updateCounts() {
+  layerPanel.setCount("ispark", layers.countLabel("ispark"));
+  layerPanel.setCount("user", layers.countLabel("user"));
+}
 
 // ---- "+ Otopark Ekle" ----
 document.getElementById("add-park-btn").addEventListener("click", () => {
@@ -89,12 +98,11 @@ async function handleFormSubmit({ mode, id, data }) {
     await refreshUserLayer();
     notify(mode === "edit" ? "Otopark güncellendi" : "Otopark eklendi", "success");
 
-    // Kaydedilen otoparkın popup'ını aç
     const { lat, lng } = saved.coordinates.wgs84;
     popups.open({ source: "user", id: saved.id, latlng: L.latLng(lat, lng) });
   } catch (err) {
     if (err.status === 422) {
-      form.showServerErrors(err.detail);   // Ör. "Seçilen nokta İstanbul ilçe sınırları içinde değil"
+      form.showServerErrors(err.detail);
     } else {
       notify(err.message, "error", 6000);
     }
@@ -118,7 +126,6 @@ async function handleDelete(park) {
     notify("Otopark silindi", "success");
   } catch (err) {
     if (err.status === 404) {
-      // Başka bir sekmede zaten silinmiş olabilir: haritayı güncelle
       popups.close();
       await refreshUserLayer();
       notify("Bu otopark zaten silinmiş", "info");
@@ -130,8 +137,8 @@ async function handleDelete(park) {
 
 // ---- Veri yükleme ----
 async function refreshUserLayer() {
-  const count = await layers.loadUser();
-  layerPanel.setCount("user", count);
+  await layers.loadUser();
+  updateCounts();
 }
 
 async function loadLayers() {
@@ -140,13 +147,13 @@ async function loadLayers() {
   const errors = new Set();
 
   results.forEach((result, i) => {
-    if (result.status === "fulfilled") {
-      layerPanel.setCount(keys[i], result.value);
-    } else {
+    if (result.status === "rejected") {
       layerPanel.setCount(keys[i], "!");
       errors.add(result.reason.message);
     }
   });
+  updateCounts();
+  results.forEach((result, i) => result.status === "rejected" && layerPanel.setCount(keys[i], "!"));
 
   errors.forEach((message) => notify(message, "error", 6000));
 }
