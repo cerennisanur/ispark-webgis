@@ -1,14 +1,24 @@
 """İSPARK Web GIS REST API giriş noktası."""
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 
+from app.config import settings
 from app.exceptions import BusinessRuleError, NotFoundError
 from app.routers import health, ispark_parks, parks, stats, user_parks
 
 app = FastAPI(
     title="İSPARK Web GIS API",
     description="İSPARK ve kullanıcı otoparkları için REST API",
-    version="0.1.0",
+    version="1.0.0",
+)
+
+# Yalnızca .env'de tanımlı frontend adreslerine izin ver
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Content-Type"],
 )
 
 app.include_router(health.router)
